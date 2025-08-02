@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Website {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  favicon     String?
+  pages       Page[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Page {
+  id         String      @id @default(cuid())
+  name       String
+  slug       String
+  title      String
+  metaDesc   String?
+  components Component[]
+  website    Website     @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  websiteId  String
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@unique([websiteId, slug])
+}
+
+model Component {
+  id       String @id @default(cuid())
+  type     String
+  props    Json
+  styles   Json
+  position Int
+  page     Page   @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  pageId   String
+}
+
+model Asset {
+  id       String @id @default(cuid())
+  filename String
+  path     String
+  mimetype String
+  size     Int
+  alt      String?
+}
